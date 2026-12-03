@@ -45,4 +45,5 @@ jobs:
         run: |
           echo "${{ secrets.GITHUB_TOKEN }}" | podman login ghcr.io -u "${{ github.actor }}" --password-stdin
           podman push --digestfile digest "${{ inputs.image }}:ci" "docker://${{ inputs.image }}:latest"
+          echo "${{ secrets.GITHUB_TOKEN }}" | cosign login ghcr.io -u "${{ github.actor }}" --password-stdin
           cosign sign --yes "${{ inputs.image }}@$(cat digest)"

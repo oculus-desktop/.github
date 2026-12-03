@@ -1,0 +1,33 @@
+name: Feature request
+description: Suggest an improvement for Oculus Desktop
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What are you trying to do that is hard today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: How could this be delivered declaratively in the image (package, overlay, dconf default, preset)?
+    validations:
+      required: true
+  - type: dropdown
+    id: layer
+    attributes:
+      label: Where would this live?
+      options:
+        - os-image (Containerfile / overlays)
+        - packages (RPM / branding)
+        - installer
+        - docs
+        - Not sure
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Flatpak, Distrobox/podman container, upstream Fedora change, etc.

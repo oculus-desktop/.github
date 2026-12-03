@@ -1,0 +1,60 @@
+name: Bug report
+description: Report a problem with Oculus Desktop
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Image-based systems need exact image details to reproduce issues.
+  - type: textarea
+    id: bootc-status
+    attributes:
+      label: "`bootc status` output"
+      description: Paste the output of `sudo bootc status`.
+      render: shell
+    validations:
+      required: true
+  - type: input
+    id: image-digest
+    attributes:
+      label: Image digest
+      description: The booted image digest (`sha256:...`) from `bootc status`.
+      placeholder: sha256:...
+    validations:
+      required: true
+  - type: textarea
+    id: hardware
+    attributes:
+      label: Hardware information
+      description: CPU, GPU, RAM, firmware (UEFI/BIOS), Secure Boot state. Output of `hostnamectl` and `lspci -nn` helps.
+      render: shell
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Boot / bootc / upgrades
+        - Pantheon desktop
+        - Epiphany / media / PWAs
+        - Storage (stratis / composefs)
+        - Gaming (ntsync / Wine)
+        - Accounts (systemd-homed / oo7)
+        - Installer / images
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the problem, what you expected, and steps to reproduce.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs
+      description: For example `journalctl -b -p warning`.
+      render: shell

@@ -1,0 +1,48 @@
+name: Reusable container CI
+
+on:
+  workflow_call:
+    inputs:
+      image:
+        description: Image name, e.g. ghcr.io/oculus-desktop/os-image
+        required: true
+        type: string
+      push:
+        description: Push and sign the image
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lint Containerfile
+        run: |
+          podman run --rm -i ghcr.io/hadolint/hadolint < Containerfile || true
+  build:
+    needs: lint
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: podman build -t "${{ inputs.image }}:ci" .
+      - name: bootc container lint
+        run: podman run --rm "${{ inputs.image }}:ci" bootc container lint
+      - name: Install cosign
+        if: inputs.push
+        uses: sigstore/cosign-installer@v3
+      - name: Push and sign
+        if: inputs.push
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | podman login ghcr.io -u "${{ github.actor }}" --password-stdin
+          podman push --digestfile digest "${{ inputs.image }}:ci" "docker://${{ inputs.image }}:latest"
+          cosign sign --yes "${{ inputs.image }}@$(cat digest)"

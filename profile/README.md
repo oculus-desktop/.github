@@ -38,7 +38,7 @@ flowchart LR
 
 1. **Declarative and atomic.** The image is the source of truth. No package-by-package installs on the host.
 2. **Upstream first.** Use Fedora packages as-is. Carry downstream patches only when needed, and try to upstream them.
-3. **Curated defaults.** Pantheon, GNOME Web (Epiphany) with full GStreamer codecs, Flathub and PWAs. No Firefox or Chromium in the base image.
+3. **Curated defaults.** Pantheon, GNOME Web (Epiphany, installed from the Oculus Flatpak remote) with full GStreamer codecs, and PWAs. No Firefox or Chromium in the base image.
 4. **Modern primitives.** `composefs`, `kmscon`, `ntsync`, `systemd-homed`, `oo7`, `malcontent`, `stratis`, `podman`.
 5. **Reproducible and verifiable.** Everything is built in CI and signed with keyless `cosign`.
 6. **Decisions are written down.** See the ADRs in [`docs`](https://github.com/oculus-desktop/docs).

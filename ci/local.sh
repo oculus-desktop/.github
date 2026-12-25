@@ -1,5 +1,5 @@
 #!/bin/bash
-# usage: local.sh image [packages checkout]   |   local.sh run <repo dir> [command...]
+# usage: local.sh image [packages checkout]  |  local.sh run <repo dir> [command...]  |  local.sh clean <repo dir>
 # Runs ci/test.sh in a container set up like CI's, with the build dependencies of every spec installed.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -22,9 +22,19 @@ case ${1:-} in
     podman commit -q "$name" "$image"
     podman rm "$name" >/dev/null
     ;;
+  clean)
+    # Exactly what CI does, in a fresh container: slow, but it catches a missing line in .github/test-deps.txt
+    src=$(cd "$2" && pwd)
+    packages=$(cd "${3:-$here/../../packages}" && pwd)
+    exec podman run --rm --cgroups=disabled --security-opt label=disable \
+      -v "$here":/ci:ro -v "$src":/src -v "$packages":/packages:ro -w /src quay.io/fedora/fedora:45 \
+      bash -c '/ci/setup.sh && /ci/install-deps.sh "$1" /src /packages && /ci/test.sh /src' _ "$(basename "$src")"
+    ;;
   run)
     src=$(cd "$2" && pwd); shift 2
-    [ $# -gt 0 ] || set -- /ci/test.sh /src
+    [ $# -gt 0 ] || set -- bash -c '[ ! -f /src/.github/test-deps.txt ] \
+      || grep -vE "^[[:space:]]*(#|$)" /src/.github/test-deps.txt | xargs -r -d "\n" dnf -y -q install
+      exec /ci/test.sh /src'
     exec podman run --rm --cgroups=disabled --security-opt label=disable \
       -e MIN_COVERAGE -e BUILD_DIR -v "$here":/ci:ro -v "$src":/src -w /src "$image" "$@"
     ;;

@@ -1,0 +1,73 @@
+name: Test and release
+
+# Called by every repo's .github/workflows/test.yml, byte for byte the same in each. See ci/README.md.
+on:
+  workflow_call:
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    container:
+      image: quay.io/fedora/fedora:45
+    steps:
+      - name: Install git
+        run: dnf -y -q install git
+      - uses: actions/checkout@v4
+        with: {path: src}
+      - uses: actions/checkout@v4
+        with: {repository: oculus-desktop/.github, ref: main, path: shared}
+      - uses: actions/checkout@v4
+        with: {repository: oculus-desktop/packages, path: packages}
+
+      - name: Install build dependencies
+        run: |
+          shared/ci/setup.sh
+          shared/ci/install-deps.sh "${GITHUB_REPOSITORY#*/}" "$PWD/src" "$PWD/packages"
+
+      - name: Build, test and check coverage
+        run: shared/ci/test.sh "$PWD/src"
+
+  # Only a green push to main releases anything; .github/release in the repo says what (no file: nothing).
+  release:
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    concurrency:
+      group: release-${{ github.repository }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0, path: src}
+      - uses: actions/checkout@v4
+        with: {repository: oculus-desktop/.github, ref: main, path: shared}
+
+      - name: Read what to release
+        id: what
+        run: shared/ci/release.sh plan src
+
+      - name: Tag for the RPM
+        if: steps.what.outputs.rpm == 'true'
+        run: shared/ci/release.sh tag src
+
+      - name: Create dispatch token
+        if: steps.what.outputs.rpm == 'true' || steps.what.outputs.flatpak != ''
+        id: app
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ secrets.OCULUS_APP_ID }}
+          private-key: ${{ secrets.OCULUS_APP_PRIVATE_KEY }}
+          owner: oculus-desktop
+          repositories: packages,flatpak-remote
+
+      - name: Notify
+        if: steps.what.outputs.rpm == 'true' || steps.what.outputs.flatpak != ''
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          RPM: ${{ steps.what.outputs.rpm }}
+          FLATPAK: ${{ steps.what.outputs.flatpak }}
+        run: shared/ci/release.sh notify src

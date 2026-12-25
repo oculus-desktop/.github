@@ -13,5 +13,5 @@ printf '[oculus-pantheon]\nname=Oculus Pantheon\nbaseurl=file:///localrepo/repo\
   > /etc/yum.repos.d/oculus-pantheon.repo
 
 dnf -y -q install meson ninja-build gcc gcc-c++ vala gettext python3 rpm-build gcovr desktop-file-utils \
-  libappstream-glib appstream xorg-x11-server-Xvfb xorg-x11-xauth dbus-daemon mesa-dri-drivers dejavu-sans-fonts \
+  libappstream-glib appstream python3-diff-cover python3-coverage xorg-x11-server-Xvfb xorg-x11-xauth dbus-daemon mesa-dri-drivers dejavu-sans-fonts \
   findutils diffutils glib2-devel

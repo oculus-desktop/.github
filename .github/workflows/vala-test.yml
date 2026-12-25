@@ -16,7 +16,8 @@ jobs:
       - name: Install git
         run: dnf -y -q install git
       - uses: actions/checkout@v7
-        with: {path: src}
+        # All of history, for the changed lines of .github/new-code-coverage
+        with: {path: src, fetch-depth: 0}
       - uses: actions/checkout@v7
         with: {repository: oculus-desktop/.github, ref: main, path: shared}
       - uses: actions/checkout@v7
@@ -28,6 +29,8 @@ jobs:
           shared/ci/install-deps.sh "${GITHUB_REPOSITORY#*/}" "$PWD/src" "$PWD/packages"
 
       - name: Build, test and check coverage
+        env:
+          NEW_CODE_BEFORE: ${{ github.event.before }}
         run: shared/ci/test.sh "$PWD/src"
 
   # Only a green push to main releases anything; .github/release in the repo says what (no file: nothing).
@@ -45,6 +48,9 @@ jobs:
         with: {fetch-depth: 0, path: src}
       - uses: actions/checkout@v7
         with: {repository: oculus-desktop/.github, ref: main, path: shared}
+
+      - name: Remember this green commit
+        run: shared/ci/release.sh green src
 
       - name: Read what to release
         id: what

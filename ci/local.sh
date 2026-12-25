@@ -36,7 +36,7 @@ case ${1:-} in
       || grep -vE "^[[:space:]]*(#|$)" /src/.github/test-deps.txt | xargs -r -d "\n" dnf -y -q install
       exec /ci/test.sh /src'
     exec podman run --rm --cgroups=disabled --security-opt label=disable \
-      -e MIN_COVERAGE -e BUILD_DIR -v "$here":/ci:ro -v "$src":/src -w /src "$image" "$@"
+      -e MIN_COVERAGE -e BUILD_DIR -e NEW_CODE_BASE -v "$here":/ci:ro -v "$src":/src -w /src "$image" "$@"
     ;;
   *)
     sed -n '2,3p' "$0"; exit 2 ;;

@@ -1,5 +1,5 @@
 #!/bin/bash
-# usage: release.sh plan|tag|notify <source dir>
+# usage: release.sh green|plan|tag|notify <source dir>
 # .github/release of a repo, one line each:  "rpm"  and/or  "flatpak <app id>"
 set -euo pipefail
 step=$1
@@ -7,6 +7,11 @@ cd "$2"
 file=.github/release
 
 case $step in
+  green)
+    # What the next run of a repo with .github/new-code-coverage compares against. Never moves backwards.
+    [ -f .github/new-code-coverage ] || exit 0
+    git push origin "$GITHUB_SHA:refs/ci/green" || echo "refs/ci/green is already past $GITHUB_SHA"
+    ;;
   plan)
     rpm=false flatpak=
     if [ -f "$file" ]; then

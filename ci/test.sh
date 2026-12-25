@@ -2,7 +2,8 @@
 # usage: test.sh <source dir>
 # Builds with coverage, runs meson test under a virtual display and a private session bus, installs to a staging
 # folder, and fails when less than MIN_COVERAGE percent of the repo's Vala lines ran. A repo with
-# .github/new-code-coverage also fails when too little of what changed ran (new_code.py). CI and local runs use this.
+# .github/new-code-coverage also fails when too little of what changed ran (new_code.py), and one with .github/coverage
+# when too little of all its Vala, C and C++ ran (total_coverage.py). CI and local runs use this.
 #
 # Tests of code gcovr does not see (the page scripts of a browser, Python) leave lcov reports in $COVERAGE_DIR.
 # Rust tests run by `meson test` are covered by themselves.
@@ -13,6 +14,7 @@ MIN_COVERAGE=${MIN_COVERAGE:-10}
 build=${BUILD_DIR:-_ci_build}
 summary=${GITHUB_STEP_SUMMARY:-/dev/null}
 gate=.github/new-code-coverage
+total=.github/coverage
 export COVERAGE_DIR="$PWD/$build/new-code"
 # The checkout belongs to another user inside the container
 export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0='*'
@@ -91,13 +93,20 @@ DESTDIR="$PWD/_ci_destdir" meson install -C "$build" --no-rebuild >/dev/null
 
 # Test code and subprojects are not the program
 exclude='(^|.*/)(tests?|subprojects|examples)/'
-if [ -f "$gate" ]; then
+if [ -f "$gate" ] || [ -f "$total" ]; then
   # valac's C is gone by now, and the lcov writer wants every source it names
-  gcovr --root . "$build" --filter '.*\.(vala|c)$' --exclude "$exclude" --exclude "(^|.*/)$build/" \
+  gcovr --root . "$build" --filter '.*\.(vala|c|cpp)$' --exclude "$exclude" --exclude "(^|.*/)$build/" \
     --gcov-ignore-parse-errors --merge-mode-functions=separate --lcov "$COVERAGE_DIR/native.lcov"
 fi
+check_total_coverage() {
+  [ -f "$total" ] || return 0
+  python3 "$ci/total_coverage.py" "$COVERAGE_DIR/native.lcov" | tee "$build/total-coverage.txt"
+  { echo "### Coverage of all Vala, C and C++ lines"; echo '```'; cat "$build/total-coverage.txt"; echo '```'; } \
+    >> "$summary"
+}
 if [ -z "$(git ls-files '*.vala' | grep -vE '^(.*/)?(tests?|subprojects|examples)/' || true)" ]; then
   echo "no Vala: no coverage to check"
+  check_total_coverage
   check_new_code
   exit
 fi
@@ -115,4 +124,5 @@ percent=$(sed -n 's/^lines: \([0-9.]*\)%.*/\1/p' "$build/coverage-summary.txt")
 awk -v p="$percent" -v m="$MIN_COVERAGE" 'BEGIN { exit !(p != "" && p+0 >= m+0) }' \
   || { cat "$build/coverage.txt"; echo "::error::Vala line coverage is ${percent:-unknown}%, below $MIN_COVERAGE%"; exit 1; }
 echo "Vala line coverage: $percent%"
+check_total_coverage
 check_new_code

@@ -15,7 +15,7 @@ import subprocess
 import sys
 
 CONFIG = ".github/new-code-coverage"
-SOURCES = (".vala", ".c", ".rs", ".py", ".js")
+SOURCES = (".vala", ".c", ".cpp", ".rs", ".py", ".js")
 # Test code and other people's code are not the program
 EXCLUDED = ("tests", "test", "subprojects", "examples", "vendor", "third-party")
 

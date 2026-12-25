@@ -23,6 +23,8 @@ meson compile -C "$build"
 export HOME; HOME=$(mktemp -d)
 export XDG_RUNTIME_DIR; XDG_RUNTIME_DIR=$(mktemp -d)
 export LANG=C.UTF-8 NO_AT_BRIDGE=1 GTK_A11Y=none GSK_RENDERER=cairo GSETTINGS_BACKEND=memory GDK_BACKEND=x11
+# WebKit's sandbox needs user namespaces, which the CI container may not create. Tests load only their own pages.
+export WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1
 xvfb-run -a -s '-screen 0 1280x800x24' dbus-run-session -- \
   meson test -C "$build" --print-errorlogs --timeout-multiplier 3
 

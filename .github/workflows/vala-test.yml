@@ -15,11 +15,11 @@ jobs:
     steps:
       - name: Install git
         run: dnf -y -q install git
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: {path: src}
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: {repository: oculus-desktop/.github, ref: main, path: shared}
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: {repository: oculus-desktop/packages, path: packages}
 
       - name: Install build dependencies
@@ -41,9 +41,9 @@ jobs:
       group: release-${{ github.repository }}
       cancel-in-progress: false
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: {fetch-depth: 0, path: src}
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: {repository: oculus-desktop/.github, ref: main, path: shared}
 
       - name: Read what to release
@@ -57,7 +57,7 @@ jobs:
       - name: Create dispatch token
         if: steps.what.outputs.rpm == 'true' || steps.what.outputs.flatpak != ''
         id: app
-        uses: actions/create-github-app-token@v1
+        uses: actions/create-github-app-token@v2
         with:
           app-id: ${{ secrets.OCULUS_APP_ID }}
           private-key: ${{ secrets.OCULUS_APP_PRIVATE_KEY }}

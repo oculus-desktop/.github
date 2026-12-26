@@ -38,7 +38,8 @@ def read_config(path):
 def is_program(path, patterns):
     if not path.endswith(SOURCES):
         return False
-    if any(part in EXCLUDED for part in path.split("/")[:-1]):
+    # _ci_*: what test.sh builds in the checkout, which a repo's .gitignore need not name
+    if any(part in EXCLUDED or part.startswith("_ci_") for part in path.split("/")[:-1]):
         return False
     return not any(fnmatch.fnmatch(path, pattern) for pattern in patterns)
 

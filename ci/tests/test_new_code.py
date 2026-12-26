@@ -78,6 +78,12 @@ class ChangedFilesTest(Repo):
         self.assertEqual(new_code.changed_files(self.base),
                          {"src/committed.vala", "src/old.vala", "src/untracked.vala"})
 
+    def test_what_the_build_leaves_behind_is_not_new_code(self):
+        self.write("_ci_build/meson-private/sanity.c", "int a;\n")
+        self.write("_ci_destdir/usr/share/app/page.js", "a();\n")
+        status, output = self.run_gate()
+        self.assertEqual(status, 0, output)
+
     def test_deletions_are_not_new_code(self):
         self.write("src/old.vala", "void old () {\n")
         self.assertEqual(new_code.changed_files(self.base), set())

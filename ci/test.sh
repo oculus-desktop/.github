@@ -10,7 +10,7 @@
 set -euo pipefail
 ci=$(cd "$(dirname "$0")" && pwd)
 cd "$1"
-MIN_COVERAGE=${MIN_COVERAGE:-10}
+MIN_COVERAGE=${MIN_COVERAGE:-50}
 build=${BUILD_DIR:-_ci_build}
 summary=${GITHUB_STEP_SUMMARY:-/dev/null}
 gate=.github/new-code-coverage

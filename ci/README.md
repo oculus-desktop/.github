@@ -11,7 +11,7 @@ Every repo calls `.github/workflows/vala-test.yml` with a copy of [`test.yml`](t
 | `.github/new-code-coverage` | the percentage of changed lines the tests must run (see below) |
 | `.github/release` | what a green push to main releases: `rpm` and/or `flatpak <app id>` |
 
-CI runs `meson test` under Xvfb and a private session bus, and fails below 10% line coverage of the repo's Vala.
+CI runs `meson test` under Xvfb and a private session bus, and fails below 50% line coverage of the repo's Vala.
 
 ## The whole component
 
